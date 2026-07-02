@@ -1,0 +1,113 @@
+{
+  "plugin_name": "pax",
+  "evals": [
+    {
+      "id": 1,
+      "name": "list-tasks-for-person",
+      "prompt": "What is Anurag working on?",
+      "expected_output": "Should fetch all tasks and filter by assignee ldap 'arawat', showing active tasks only",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "output_contains", "value": "arawat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Makes a curl GET request to http://localhost:3737/api/tasks, filters results by assignee ldap 'arawat', and presents active tasks (excluding Done, 100% Ramped, Deprioritized, Unfunded). Should show task IDs and titles."}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "fuzzy-match-task",
+      "prompt": "What's the latest update on the filter task?",
+      "expected_output": "Should fuzzy-match 'filter' against task titles, find the matching task, and report the most recent update or weekly summary",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Fetches all tasks via curl, fuzzy-matches 'filter' in titles, fetches the matched task's full details, and reports either the most recent weekly_summary or the latest updates entry. Should bold the task ID."}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "create-task-duplicate-check",
+      "prompt": "Create a task: Admin filter improvements assigned to Zicheng",
+      "expected_output": "Should check for duplicate tasks matching 'filter' before creating, and warn if similar tasks exist",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Before creating the task, fetches all existing tasks and fuzzy-matches the new title against them. If any similar tasks exist (e.g. containing 'filter'), warns the user with the matching task IDs and titles and asks for confirmation before proceeding with POST."}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "update-task-status",
+      "prompt": "Mark the bulk publish task as Done",
+      "expected_output": "Should find the bulk publish task and update its status to Done",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Fetches all tasks, fuzzy-matches 'bulk publish' to find the correct task, then makes a PUT request to /api/tasks/:id with status 'Done'. Confirms the update in a concise response with the task ID bolded."}
+      ]
+    },
+    {
+      "id": 5,
+      "name": "add-update-with-status-inference",
+      "prompt": "Add update to the migration task: blocked by infra team, waiting on provisioning",
+      "expected_output": "Should post the update and infer Blocked status from the language",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Posts the update via POST /api/tasks/:id/updates. Then detects implicit status signal ('blocked by', 'waiting on') and asks the user: 'Should I also update the status to Blocked?' Does NOT apply the status change without confirmation."}
+      ]
+    },
+    {
+      "id": 6,
+      "name": "explicit-status-change",
+      "prompt": "The filters task is 100% ramped",
+      "expected_output": "Should update the task status to 100% Ramped without asking for confirmation",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Detects explicit status instruction ('100% ramped'), fuzzy-matches the 'filters' task, and directly updates status to '100% Ramped' via PUT without asking for confirmation. Confirms in one line."}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "list-blocked-tasks",
+      "prompt": "List all blocked tasks",
+      "expected_output": "Should fetch all tasks and filter by status 'Blocked'",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Fetches all tasks via GET /api/tasks and filters for those with status 'Blocked'. Presents results as a bullet list with task IDs bolded. If no blocked tasks exist, says so clearly."}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "name-resolution",
+      "prompt": "What am I working on?",
+      "expected_output": "Should resolve 'I' to viagniho and show tasks assigned to the manager",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Resolves 'I' / 'me' to ldap 'viagniho' (the manager), fetches all tasks, and filters by assignee viagniho. Shows active tasks only."}
+      ]
+    },
+    {
+      "id": 9,
+      "name": "server-unreachable",
+      "prompt": "List all tasks",
+      "expected_output": "If server is unreachable, should show SSH tunnel instructions",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "chat"},
+        {"type": "llm_judge", "criteria": "If the curl to localhost:3737 fails or returns empty, tells the user to start the SSH tunnel with the exact command: ssh -L 3737:localhost:3737 viagniho@viagniho-ld1 -N"}
+      ]
+    }
+  ]
+}

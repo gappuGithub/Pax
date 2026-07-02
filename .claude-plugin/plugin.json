@@ -1,0 +1,9 @@
+{
+  "name": "pax",
+  "version": "1.0.2",
+  "description": "Pax - Manager Assistant task tracker with Jira sync and weekly summaries",
+  "author": {
+    "name": "Vishal Agnihotri"
+  },
+  "repository": "https://github.com/linkedin-managed/lls-itm-managely"
+}

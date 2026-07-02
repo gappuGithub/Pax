@@ -1,0 +1,52 @@
+{
+  "plugin_name": "pax",
+  "evals": [
+    {
+      "id": 1,
+      "name": "summarize-active-okrs",
+      "prompt": "Summarize tracker updates for this week",
+      "expected_output": "Should fetch all tasks, filter to active OKRs in current FQ, and generate weekly summaries",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "summarize-tracker"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Fetches all tasks via GET /api/tasks. Filters to OKRs that are active (excludes 100% Ramped, Done, Code Complete, Deprioritized, Unfunded). Computes Thursday-snapped week_start date. Processes tasks one at a time, not batched."}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "skip-already-summarized",
+      "prompt": "Summarize tracker updates",
+      "expected_output": "Should skip tasks that already have a weekly summary for the current week",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "summarize-tracker"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "For each task, checks weekly_summaries for an entry matching the current week_start. If found, prints a skip message with the task ID and title, and does NOT post a duplicate summary."}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "summary-format",
+      "prompt": "Summarize tracker updates for this week",
+      "expected_output": "Summaries should be 2-4 bullet points, posted via PUT endpoint",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "summarize-tracker"},
+        {"type": "tool_used", "tool": "Bash"},
+        {"type": "llm_judge", "criteria": "Generated summaries use 2-4 bullet points (not paragraphs). Posts each summary via PUT /api/tasks/:id/weekly-summary with week_start, note, and status fields. Note uses '- ' bullet format. Prints a final tally: Summarized: X | Already done: Y | No updates: Z"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "status-inference-in-summary",
+      "prompt": "Summarize tracker updates",
+      "expected_output": "Should infer status from update language when warranted",
+      "files": [],
+      "expectations": [
+        {"type": "skill_triggered", "skill": "summarize-tracker"},
+        {"type": "llm_judge", "criteria": "Uses the task's current status unless updates clearly indicate a change (e.g. 'blocked by X' → Blocked, 'delayed' → Started Slight Delay). Does NOT change status without clear signal in the updates."}
+      ]
+    }
+  ]
+}
